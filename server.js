@@ -174,7 +174,9 @@ function saveNotifications(items) {
 }
 
 function readVideos() {
-  return JSON.parse(fs.readFileSync(path.join(DATA_DIR, "videos.json"), "utf8") || "[]");
+  const file = path.join(DATA_DIR, "videos.json");
+  if (!fs.existsSync(file)) fs.writeFileSync(file, "[]", { mode: 0o600 });
+  return JSON.parse(fs.readFileSync(file, "utf8") || "[]");
 }
 
 function saveVideos(videos) {
@@ -303,7 +305,9 @@ app.post("/upload", requireAuth, upload.single("video"), async (req, res) => {
 
 
 function readUsers() {
-  return JSON.parse(fs.readFileSync(path.join(DATA_DIR, "users.json"), "utf8") || "[]");
+  const file = path.join(DATA_DIR, "users.json");
+  if (!fs.existsSync(file)) fs.writeFileSync(file, "[]", { mode: 0o600 });
+  return JSON.parse(fs.readFileSync(file, "utf8") || "[]");
 }
 
 
