@@ -1,6 +1,7 @@
 apply plugin: 'com.android.application'
 
 android {
+    buildToolsVersion "34.0.4"
     namespace "com.wardak.patangtik"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {

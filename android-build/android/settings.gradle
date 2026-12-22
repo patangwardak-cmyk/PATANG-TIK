@@ -1,3 +1,18 @@
+
+pluginManagement {
+    repositories {
+        maven { url 'https://maven.aliyun.com/nexus/content/repositories/google' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        maven { url 'https://maven.aliyun.com/nexus/content/repositories/google' }
+        mavenCentral()
+    }
+}
+
 include ':app'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
