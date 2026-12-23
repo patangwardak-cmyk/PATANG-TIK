@@ -1511,6 +1511,18 @@ async function recordVideoView(video,name){
  }
 }
 
+function toggleVideoSound(button){
+ const video=button.parentElement?.querySelector("video");
+ if(!video)return;
+ video.muted=!video.muted;
+ video.volume=1;
+ button.textContent=video.muted?"🔇 غږ":"🔊 غږ";
+ if(!video.muted){
+  const result=video.play();
+  if(result && result.catch) result.catch(()=>{});
+ }
+}
+
 function setupVideoAutoPlay(){
  const box=document.getElementById("videoBox");
  if(!box || !("IntersectionObserver" in window)) return;
@@ -1524,7 +1536,6 @@ function setupVideoAutoPlay(){
     box.querySelectorAll("video").forEach(other=>{
      if(other!==video) other.pause();
     });
-    video.muted=true;
     const result=video.play();
     if(result && result.catch) result.catch(()=>{});
    }else{
@@ -1550,7 +1561,8 @@ async function loadVideos(){
   }
   box.innerHTML=videos.map(v=>`
    <div style="position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;background:#000">
-    <video src="${patangRemoteUrl(v.url)}" controls playsinline onplay="recordVideoView(this, '${v.name}')" style="width:100%;height:100%;object-fit:contain;background:#000"></video>
+    <video src="${patangRemoteUrl(v.url)}" controls playsinline muted preload="metadata" onplay="recordVideoView(this, '${v.name}')" style="width:100%;height:100%;object-fit:contain;background:#000"></video>
+    <button type="button" onclick="toggleVideoSound(this)" style="position:absolute;top:14px;right:12px;z-index:5;background:#101a;color:white;border:1px solid #ffffff44;border-radius:20px;padding:8px 12px;font-size:13px">🔇 غږ</button>
     <div class="feed-caption">
      <b>@${escapeHTML(v.owner || "PATANG")}</b>
      <p>${escapeHTML(v.caption || "🇦🇫 د پتنګ ټیک ویډیو")}</p>
@@ -1582,8 +1594,13 @@ async function like(btn,name){
    method:"POST",
    headers:{Authorization:"Bearer "+token}
   });
-  if(!r.ok) throw new Error("Like failed");
-  const data=await r.json();
+  const data=await r.json().catch(()=>({}));
+  if(r.status===401){
+   localStorage.removeItem("patangToken");
+   openAuth();
+   throw new Error("ناسته پای ته رسېدلې؛ بیا حساب ته ننوځه");
+  }
+  if(!r.ok) throw new Error(data.message||"لایک ثبت نه شو");
   const likeCount=btn.querySelector("small");
   likeCount.innerText=data.likes;
   likeCount.classList.remove("like-count-pop");
@@ -1591,7 +1608,7 @@ async function like(btn,name){
   likeCount.classList.add("like-count-pop");
   btn.dataset.liked=data.liked?"yes":"no";
   btn.firstChild.textContent=data.liked?"❤️":"🤍";
- }catch(e){alert("لایک ثبت نه شو؛ سرور وګوره");}
+ }catch(e){alert(e.message||"لایک ثبت نه شو؛ سرور وګوره");}
  finally{btn.dataset.busy="no";}
 }
 
@@ -1766,20 +1783,32 @@ async function sendComment(){
  const comment=input.value.trim();
  if(!comment)return;
  if(!activeCommentVideo)return;
+ const token=localStorage.getItem("patangToken");
+ if(!token){
+  alert("د تبصرې لپاره لومړی خپل حساب ته ننوځه");
+  openAuth();
+  return;
+ }
  try{
   const r=await fetch("/api/videos/"+encodeURIComponent(activeCommentVideo)+"/comment",{
    method:"POST",
    headers:{
     "Content-Type":"application/json",
-    "Authorization":"Bearer "+localStorage.getItem("patangToken")
+    "Authorization":"Bearer "+token
    },
    body:JSON.stringify({comment})
   });
-  if(!r.ok)throw new Error();
+  const data=await r.json().catch(()=>({}));
+  if(r.status===401){
+   localStorage.removeItem("patangToken");
+   openAuth();
+   throw new Error("ناسته پای ته رسېدلې؛ بیا حساب ته ننوځه");
+  }
+  if(!r.ok)throw new Error(data.message||"تبصره ونه لېږل شوه");
   input.value="";
   await loadComments();
   await loadVideos();
  }catch(e){
-  alert("تبصره ونه لېږل شوه؛ بیا هڅه وکړه");
+  alert(e.message||"تبصره ونه لېږل شوه؛ بیا هڅه وکړه");
  }
 }
