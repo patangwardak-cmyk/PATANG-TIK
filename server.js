@@ -81,13 +81,40 @@ for (const dir of [DATA_DIR, VIDEO_DIR, AVATAR_DIR]) {
 const PORT = Number(process.env.PORT) || 3000;
 const SESSION_TTL = 24 * 60 * 60 * 1000;
 const sessions = new Map();
+const SESSION_FILE = path.join(DATA_DIR, "sessions.json");
+
+function saveSessions() {
+  const tempFile = SESSION_FILE + ".tmp";
+  fs.writeFileSync(tempFile, JSON.stringify(Object.fromEntries(sessions)), { mode: 0o600 });
+  fs.chmodSync(tempFile, 0o600);
+  fs.renameSync(tempFile, SESSION_FILE);
+}
+
+function removeSession(token) {
+  if (sessions.delete(token)) saveSessions();
+}
+
+try {
+  if (fs.existsSync(SESSION_FILE)) {
+    const saved = JSON.parse(fs.readFileSync(SESSION_FILE, "utf8") || "{}");
+    for (const [token, session] of Object.entries(saved)) {
+      if (session && typeof session.username === "string" &&
+          Number.isFinite(session.expiresAt) && Date.now() < session.expiresAt) {
+        sessions.set(token, session);
+      }
+    }
+  }
+  saveSessions();
+} catch (error) {
+  console.error("Could not load saved sessions:", error.message);
+}
 
 function getSession(token) {
   const session = sessions.get(token);
   if (!session) return null;
 
   if (Date.now() >= session.expiresAt) {
-    sessions.delete(token);
+    removeSession(token);
     return null;
   }
 
@@ -101,7 +128,7 @@ function requireAuth(req, res, next) {
 
   const account = readUsers().find(u => u.username === session.username);
   if (!account || account.blocked === true) {
-    sessions.delete(token);
+    removeSession(token);
     return res.status(403).json({ message: "دا حساب بند شوی دی" });
   }
 
@@ -387,6 +414,7 @@ app.post("/api/login", loginLimiter, (req, res) => {
 
   const token = crypto.randomBytes(32).toString("hex");
   sessions.set(token, { username: user.username, expiresAt: Date.now() + SESSION_TTL });
+  saveSessions();
   res.json({ message: "ننوتل بریالي شول", token, username: user.username });
 });
 
@@ -397,7 +425,7 @@ app.get("/api/me", (req, res) => {
 
   const user = readUsers().find(u => u.username === session.username);
   if (!user || user.blocked === true) {
-    sessions.delete(token);
+    removeSession(token);
     return res.status(403).json({ message: "دا حساب شتون نه لري یا بند شوی دی" });
   }
 
@@ -506,7 +534,7 @@ app.delete("/api/account", accountDeleteLimiter, requireAuth, (req, res) => {
 
   for (const [token, session] of sessions.entries()) {
     if (session.username.toLowerCase() === username.toLowerCase()) {
-      sessions.delete(token);
+      removeSession(token);
     }
   }
 
@@ -1168,7 +1196,7 @@ app.patch("/api/admin/users/:username/password", requireAuth, requireAdmin, (req
 
   for (const [token, session] of sessions.entries()) {
     if (session.username.toLowerCase() === target.username.toLowerCase()) {
-      sessions.delete(token);
+      removeSession(token);
     }
   }
 
@@ -1260,7 +1288,7 @@ app.delete("/api/admin/users/:username", requireAuth, requireAdmin, (req, res) =
 
   for (const [token, session] of sessions.entries()) {
     if (session.username.toLowerCase() === username.toLowerCase()) {
-      sessions.delete(token);
+      removeSession(token);
     }
   }
 
@@ -1299,7 +1327,7 @@ app.patch("/api/admin/users/:username/status", requireAuth, requireAdmin, (req, 
   if (blocked) {
     for (const [token, session] of sessions.entries()) {
       if (session.username.toLowerCase() === target.username.toLowerCase()) {
-        sessions.delete(token);
+        removeSession(token);
       }
     }
   }
