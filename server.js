@@ -9,7 +9,11 @@ const { rateLimit } = require("express-rate-limit");
 
 const app = express();
 
-app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 
 app.use(helmet.contentSecurityPolicy({
   useDefaults: false,
@@ -106,7 +110,15 @@ function requireAuth(req, res, next) {
 }
 
 
-app.use(cors());
+app.use(cors({
+  origin: [
+    "https://patang-tik.bonto.page",
+    "https://localhost"
+  ],
+  methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  maxAge: 86400
+}));
 app.use(express.json({ limit: "1mb" }));
 app.get("/app.js", (req, res) => {
   res.type("application/javascript");
