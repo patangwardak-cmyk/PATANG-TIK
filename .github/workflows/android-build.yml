@@ -42,7 +42,7 @@ jobs:
         run: npx cap sync android
 
       - name: Remove Termux-only AAPT2 override
-        run: sed -i '/android.aapt2FromMavenOverride=/d' android/gradle.properties
+        run: sed -i '/android.aapt2FromMavenOverride=/d' android-build/android/gradle.properties
 
       - name: Build debug APK
         working-directory: android-build/android
