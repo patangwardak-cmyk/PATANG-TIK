@@ -193,7 +193,7 @@ loadSavedLanguage();
 let patangSearchSequence=0;
 
 function goHome(){
- ["searchModal","authBox","messagesModal","notificationsModal","commentsModal"].forEach(id=>{
+ ["searchModal","authBox","messagesModal","notificationsModal","commentsModal","settingsModal"].forEach(id=>{
   const box=document.getElementById(id);
   if(box) box.style.display="none";
  });
@@ -366,13 +366,103 @@ async function runPatangSearch(){
  }
 }
 
+
+function openSettings(){
+ const modal=document.getElementById("settingsModal");
+ if(!modal)return;
+ modal.style.display="flex";
+ const saved=localStorage.getItem("patangLanguage")||"ps";
+ const selector=document.getElementById("settingsLanguage");
+ if(selector)selector.value=saved;
+ const accountBox=document.getElementById("settingsAccounts");
+ if(accountBox){
+  accountBox.innerHTML="";
+  const accounts=getSavedAccounts();
+  if(!accounts.length){
+   accountBox.textContent="تر اوسه خوندي شوی حساب نشته.";
+  }else{
+   accounts.forEach(account=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.textContent=(account.token===localStorage.getItem("patangToken")?"✓ ":"⇄ ")+account.username;
+    button.style.cssText="display:block;width:100%;padding:12px;margin:7px 0;border:0;border-radius:12px;background:#245c3b;color:white;text-align:right";
+    button.disabled=account.token===localStorage.getItem("patangToken");
+    button.onclick=()=>switchSavedAccount(account.username);
+    accountBox.appendChild(button);
+   });
+  }
+ }
+}
+function closeSettings(){
+ const modal=document.getElementById("settingsModal");
+ if(modal)modal.style.display="none";
+}
+function changeSettingsLanguage(value){
+ setLanguage(value);
+}
+
 function openAuth(){
  document.getElementById("authBox").style.display="flex";
+ renderAccountSwitcher();
  checkMe();
 }
 function closeAuth(){
  document.getElementById("authBox").style.display="none";
 }
+
+function getSavedAccounts(){
+ try{
+  const value=JSON.parse(localStorage.getItem("patangAccounts")||"[]");
+  return Array.isArray(value)?value.filter(a=>a&&typeof a.username==="string"&&typeof a.token==="string"):[];
+ }catch(e){return [];}
+}
+function saveAccountSession(username,token){
+ if(!username||!token)return;
+ const accounts=getSavedAccounts().filter(a=>a.username.toLowerCase()!==username.toLowerCase());
+ accounts.push({username,token});
+ localStorage.setItem("patangAccounts",JSON.stringify(accounts));
+ renderAccountSwitcher();
+}
+function removeSavedAccountByToken(token){
+ const accounts=getSavedAccounts().filter(a=>a.token!==token);
+ localStorage.setItem("patangAccounts",JSON.stringify(accounts));
+ renderAccountSwitcher();
+}
+function removeSavedAccount(username){
+ const accounts=getSavedAccounts().filter(a=>a.username.toLowerCase()!==String(username||"").toLowerCase());
+ localStorage.setItem("patangAccounts",JSON.stringify(accounts));
+ renderAccountSwitcher();
+}
+function renderAccountSwitcher(){
+ const box=document.getElementById("accountSwitcher");
+ if(!box)return;
+ const accounts=getSavedAccounts();
+ box.innerHTML="";
+ if(!accounts.length){box.style.display="none";return;}
+ box.style.display="block";
+ const heading=document.createElement("p");
+ heading.textContent="🔁 خوندي شوي حسابونه — د بدلولو لپاره یې وټاکه";
+ heading.style.cssText="color:#20c56b;font-weight:bold;margin:10px 0";
+ box.appendChild(heading);
+ const activeToken=localStorage.getItem("patangToken");
+ accounts.forEach(account=>{
+  const button=document.createElement("button");
+  const active=account.token===activeToken;
+  button.type="button";
+  button.textContent=(active?"✓ ":"⇄ ")+account.username+(active?" (اوسنی حساب)":" — بدلول");
+  button.disabled=active;
+  button.style.cssText="display:block;width:100%;padding:11px;margin:7px 0;border-radius:10px;background:"+(active?"#245c3b":"#1769aa")+";color:#fff";
+  button.addEventListener("click",()=>switchSavedAccount(account.username));
+  box.appendChild(button);
+ });
+}
+function switchSavedAccount(username){
+ const account=getSavedAccounts().find(a=>a.username.toLowerCase()===String(username).toLowerCase());
+ if(!account)return;
+ localStorage.setItem("patangToken",account.token);
+ location.reload();
+}
+
 async function registerUser(){
  const username=document.getElementById("authName").value.trim();
  const password=document.getElementById("authPass").value;
@@ -400,6 +490,7 @@ async function loginUser(){
   const d=await r.json();
   if(!r.ok){status.innerText=d.message;return;}
   localStorage.setItem("patangToken",d.token);
+  saveAccountSession(d.username,d.token);
   currentUsername=d.username;
   status.innerText="ښه راغلې، "+d.username+" 🇦🇫";
   showProfile(d.username);
@@ -1052,6 +1143,7 @@ async function deleteMyAccount(){
   }
   passwordInput.value="";
   document.getElementById("deleteAccountBox").style.display="none";
+  removeSavedAccount(currentUsername);
   logoutUser();
   closeAuth();
   alert(data.message);
@@ -1078,6 +1170,7 @@ function logoutUser(){
  localStorage.removeItem("patangToken");
  document.getElementById("profileInfo").style.display="none";
  document.getElementById("authStatus").innerText="له حسابه ووتلې";
+ renderAccountSwitcher();
 }
 let currentUsername = "";
 
@@ -1169,12 +1262,14 @@ async function checkMe(){
  try{
   const r=await fetch("/api/me",{headers:{Authorization:"Bearer "+token}});
   if(!r.ok){
+   removeSavedAccountByToken(token);
    localStorage.removeItem("patangToken");
    document.getElementById("profileInfo").style.display="none";
    document.getElementById("authStatus").innerText="مهرباني وکړئ بیا حساب ته ننوځئ";
    return;
   }
   const d=await r.json();
+  saveAccountSession(d.username,token);
   currentUsername=d.username;
   const adminButton=document.getElementById("adminPanelButton");
   if(adminButton) adminButton.style.display=d.role==="admin"?"block":"none";
