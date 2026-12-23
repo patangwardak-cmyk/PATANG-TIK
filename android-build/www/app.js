@@ -269,7 +269,7 @@ async function openUserProfile(username){
    <div style="text-align:right">
     ${videos.map(v=>`
      <div style="background:#15191a;padding:10px;margin:10px 0;border-radius:13px">
-      <video src="${escapeHTML(v.url)}" controls playsinline style="width:100%;max-height:360px;background:#000;border-radius:10px"></video>
+      <video src="${patangRemoteUrl(v.url)}" controls playsinline style="width:100%;max-height:360px;background:#000;border-radius:10px"></video>
       <p>${escapeHTML(v.caption||"د PATANG TIK ویډیو")}</p>
       <small>❤️ ${Number(v.likes)||0} · 👁️ ${Number(v.views)||0}</small>
      </div>
@@ -898,7 +898,7 @@ async function loadMyVideos(){
   const videos=await r.json();
   box.innerHTML=videos.length ? `<div class="my-video-grid">${videos.map((v,i)=>`
    <div class="my-video-card">
-    <video src="${v.url}" controls playsinline preload="metadata"></video>
+    <video src="${patangRemoteUrl(v.url)}" controls playsinline preload="metadata"></video>
     <div class="my-video-title">🎬 زما ویډیو ${i+1}</div>
     <div class="my-video-caption">${escapeHTML(v.caption || "د پتنګ ټیک ویډیو 🇦🇫")}</div>
     <button onclick="deleteMyVideo('${v.name}')" style="background:#a52222;color:white;padding:9px;border-radius:9px;width:100%;margin-top:8px">🗑️ ویډیو حذف کړه</button>
@@ -1550,7 +1550,7 @@ async function loadVideos(){
   }
   box.innerHTML=videos.map(v=>`
    <div style="position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;background:#000">
-    <video src="${v.url}" controls playsinline onplay="recordVideoView(this, '${v.name}')" style="width:100%;height:100%;object-fit:contain;background:#000"></video>
+    <video src="${patangRemoteUrl(v.url)}" controls playsinline onplay="recordVideoView(this, '${v.name}')" style="width:100%;height:100%;object-fit:contain;background:#000"></video>
     <div class="feed-caption">
      <b>@${escapeHTML(v.owner || "PATANG")}</b>
      <p>${escapeHTML(v.caption || "🇦🇫 د پتنګ ټیک ویډیو")}</p>
