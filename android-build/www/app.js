@@ -1550,10 +1550,10 @@ async function feedFollow(button){
 
   if(following){
    button.dataset.state="none";
-   button.textContent="＋ فالو غوښتنه";
+   button.textContent="＋";
   }else{
    button.dataset.state="requested";
-   button.textContent="غوښتنه لېږل شوې";
+   button.textContent="✓";
   }
   alert(data.message||"عملیات بریالي شول");
  }catch(e){
@@ -1570,17 +1570,17 @@ async function refreshFeedFollowButtons(){
   const r=await fetch("/api/users",{headers:{Authorization:"Bearer "+token}});
   if(!r.ok)return;
   const users=await r.json();
-  document.querySelectorAll("#videoBox .feed-follow").forEach(button=>{
+  document.querySelectorAll("#videoBox .feed-follow-action").forEach(button=>{
    const user=users.find(u=>String(u.username).toLowerCase()===button.dataset.owner.toLowerCase());
    if(!user)return;
    if(user.isMe){button.remove();return;}
    if(user.isFollowing){
     button.dataset.state="following";
-    button.textContent="تعقیب پرېږده";
+    button.textContent="✓";
     button.disabled=false;
    }else if(user.requestSent){
     button.dataset.state="requested";
-    button.textContent="غوښتنه لېږل شوې";
+    button.textContent="✓";
     button.disabled=true;
    }
   });
@@ -1604,11 +1604,12 @@ async function loadVideos(){
     <div class="feed-caption">
      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0">
       <b>@${escapeHTML(v.owner || "PATANG")}</b>
-      <button class="feed-follow" data-owner="${escapeHTML(v.owner || "")}" data-state="none" onclick="feedFollow(this)" style="background:#168b45;color:white;border:0;border-radius:10px;padding:7px 13px">＋ فالو غوښتنه</button>
+
      </div>
      <p>${escapeHTML(v.caption || "🇦🇫 د پتنګ ټیک ویډیو")}</p>
      <small data-view-count>👁️ ${Number(v.views)||0} لیدنې</small>
     </div>
+    <button type="button" class="feed-follow-action" data-owner="${escapeHTML(v.owner || "")}" data-state="none" onclick="feedFollow(this)" aria-label="فالو" title="فالو">＋</button>
     <button class="feed-action like-action" onclick="like(this,'${v.name}')" data-liked="no">🤍<small>${Number(v.likes)||0}</small></button>
     <button class="feed-action comment-action" onclick="commentVideo('${v.name}')">💬<small>${(v.comments||[]).length} تبصرې</small></button>
     <button class="feed-action share-action" onclick="shareVideo('${v.name}')">↗️<small>شریکول</small></button>
