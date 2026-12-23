@@ -1,4 +1,3 @@
-
 // PATANG TIK Android server routing
 const PATANG_REMOTE = "https://patang-tik.bonto.page";
 function patangRemoteUrl(value) {
@@ -24,6 +23,7 @@ const patangXhrOpen = XMLHttpRequest.prototype.open;
 XMLHttpRequest.prototype.open = function(method, url, ...args) {
   return patangXhrOpen.call(this, method, patangRemoteUrl(url), ...args);
 };
+
 
 let patangCameraStream=null;
 let patangRecorder=null;
@@ -898,7 +898,7 @@ async function loadMyVideos(){
   const videos=await r.json();
   box.innerHTML=videos.length ? `<div class="my-video-grid">${videos.map((v,i)=>`
    <div class="my-video-card">
-    <video src="${patangRemoteUrl(v.url)}" controls playsinline preload="metadata"></video>
+    <video src="${v.url}" controls playsinline preload="metadata"></video>
     <div class="my-video-title">🎬 زما ویډیو ${i+1}</div>
     <div class="my-video-caption">${escapeHTML(v.caption || "د پتنګ ټیک ویډیو 🇦🇫")}</div>
     <button onclick="deleteMyVideo('${v.name}')" style="background:#a52222;color:white;padding:9px;border-radius:9px;width:100%;margin-top:8px">🗑️ ویډیو حذف کړه</button>
@@ -984,7 +984,7 @@ async function loadUsers(){
      ? `<button disabled style="background:#555">غوښتنه لېږل شوې ✓</button>`
      : `<button onclick="followUser('${u.username}',false)">فالو غوښتنه ➕</button>`;
    const avatar = u.avatar
-    ? `<img src="${escapeHTML(patangRemoteUrl(u.avatar))}" alt="عکس" style="width:48px;height:48px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-left:8px">`
+    ? `<img src="${escapeHTML(u.avatar)}" alt="عکس" style="width:48px;height:48px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-left:8px">`
     : `<span style="font-size:30px;vertical-align:middle;margin-left:8px">👤</span>`;
    return `<div style="background:#292929;padding:10px;margin:8px 0;border-radius:8px">
     ${avatar}<b>${escapeHTML(u.username)}</b>
@@ -1033,7 +1033,7 @@ async function uploadAvatar(input){
    alert(data.message || "عکس پورته نه شو");
    return;
   }
-  document.getElementById("profileAvatar").src=patangRemoteUrl(data.avatar)+"?t="+Date.now();
+  document.getElementById("profileAvatar").src=data.avatar+"?t="+Date.now();
   alert(data.message || "عکس بدل شو");
  }catch(e){
   alert("له سرور سره اړیکه نشته");
@@ -1206,7 +1206,7 @@ async function checkMe(){
   const adminButton=document.getElementById("adminPanelButton");
   if(adminButton) adminButton.style.display=d.role==="admin"?"block":"none";
   const avatar=document.getElementById("profileAvatar");
-  avatar.src=d.avatar ? patangRemoteUrl(d.avatar)+"?t="+Date.now() : "";
+  avatar.src=d.avatar ? d.avatar+"?t="+Date.now() : "";
   document.getElementById("authStatus").innerText="ستاسو پروفایل: "+d.username;
   showProfile(d.username);
   loadMyVideos();
@@ -1550,7 +1550,7 @@ async function loadVideos(){
   }
   box.innerHTML=videos.map(v=>`
    <div style="position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;background:#000">
-    <video src="${patangRemoteUrl(v.url)}" controls playsinline onplay="recordVideoView(this, '${v.name}')" style="width:100%;height:100%;object-fit:contain;background:#000"></video>
+    <video src="${v.url}" controls playsinline onplay="recordVideoView(this, '${v.name}')" style="width:100%;height:100%;object-fit:contain;background:#000"></video>
     <div class="feed-caption">
      <b>@${escapeHTML(v.owner || "PATANG")}</b>
      <p>${escapeHTML(v.caption || "🇦🇫 د پتنګ ټیک ویډیو")}</p>
@@ -1625,7 +1625,7 @@ async function reportVideo(name){
 }
 
 async function shareVideo(name){
- const link=PATANG_REMOTE+"/videos/"+encodeURIComponent(name);
+ const link=location.origin+"/videos/"+encodeURIComponent(name);
  try{
   if(navigator.share) await navigator.share({title:"PATANG TIK",url:link});
   else if(navigator.clipboard){await navigator.clipboard.writeText(link);alert("د ویډیو لینک کاپي شو");}
