@@ -1517,35 +1517,17 @@ function toggleVideoSound(button){
  video.muted=!video.muted;
  video.volume=1;
  button.textContent=video.muted?"🔇 غږ":"🔊 غږ";
- if(!video.muted){
-  const result=video.play();
-  if(result && result.catch) result.catch(()=>{});
- }
 }
 
 function setupVideoAutoPlay(){
  const box=document.getElementById("videoBox");
- if(!box || !("IntersectionObserver" in window)) return;
-
- if(window.patangVideoObserver) window.patangVideoObserver.disconnect();
-
- window.patangVideoObserver=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{
-   const video=entry.target;
-   if(entry.isIntersecting && entry.intersectionRatio>=0.65){
-    box.querySelectorAll("video").forEach(other=>{
-     if(other!==video) other.pause();
-    });
-    const result=video.play();
-    if(result && result.catch) result.catch(()=>{});
-   }else{
-    video.pause();
-   }
-  });
- },{root:box,threshold:[0,0.65,1]});
-
+ if(!box)return;
  box.querySelectorAll("video").forEach(video=>{
-  window.patangVideoObserver.observe(video);
+  video.muted=false;
+  video.volume=1;
+  video.playsInline=true;
+  video.preload="auto";
+  video.pause();
  });
 }
 
@@ -1561,8 +1543,8 @@ async function loadVideos(){
   }
   box.innerHTML=videos.map(v=>`
    <div style="position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;background:#000">
-    <video src="${patangRemoteUrl(v.url)}" controls playsinline muted preload="metadata" onplay="recordVideoView(this, '${v.name}')" style="width:100%;height:100%;object-fit:contain;background:#000"></video>
-    <button type="button" onclick="toggleVideoSound(this)" style="position:absolute;top:14px;right:12px;z-index:5;background:#101a;color:white;border:1px solid #ffffff44;border-radius:20px;padding:8px 12px;font-size:13px">🔇 غږ</button>
+    <video src="${patangRemoteUrl(v.url)}" controls playsinline crossorigin="anonymous" preload="auto" onplay="recordVideoView(this, '${v.name}')" style="width:100%;height:100%;object-fit:contain;background:#000"></video>
+    <button type="button" onclick="toggleVideoSound(this)" style="position:absolute;top:14px;right:12px;z-index:5;background:#101a;color:white;border:1px solid #ffffff44;border-radius:20px;padding:8px 12px;font-size:13px">🔊 غږ</button>
     <div class="feed-caption">
      <b>@${escapeHTML(v.owner || "PATANG")}</b>
      <p>${escapeHTML(v.caption || "🇦🇫 د پتنګ ټیک ویډیو")}</p>
