@@ -1531,6 +1531,62 @@ function setupVideoAutoPlay(){
  });
 }
 
+
+async function feedFollow(button){
+ const username=button.dataset.owner;
+ const token=localStorage.getItem("patangToken");
+ if(!token){openAuth();return;}
+ if(button.dataset.state==="requested")return;
+
+ const following=button.dataset.state==="following";
+ button.disabled=true;
+ try{
+  const r=await fetch("/api/"+(following?"unfollow/":"follow/")+encodeURIComponent(username),{
+   method:"POST",
+   headers:{Authorization:"Bearer "+token}
+  });
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.message||"عملیات ناکام شو");
+
+  if(following){
+   button.dataset.state="none";
+   button.textContent="＋ فالو غوښتنه";
+  }else{
+   button.dataset.state="requested";
+   button.textContent="غوښتنه لېږل شوې";
+  }
+  alert(data.message||"عملیات بریالي شول");
+ }catch(e){
+  alert(e.message||"د فالو ستونزه");
+ }finally{
+  button.disabled=button.dataset.state==="requested";
+ }
+}
+
+async function refreshFeedFollowButtons(){
+ const token=localStorage.getItem("patangToken");
+ if(!token)return;
+ try{
+  const r=await fetch("/api/users",{headers:{Authorization:"Bearer "+token}});
+  if(!r.ok)return;
+  const users=await r.json();
+  document.querySelectorAll("#videoBox .feed-follow").forEach(button=>{
+   const user=users.find(u=>String(u.username).toLowerCase()===button.dataset.owner.toLowerCase());
+   if(!user)return;
+   if(user.isMe){button.remove();return;}
+   if(user.isFollowing){
+    button.dataset.state="following";
+    button.textContent="تعقیب پرېږده";
+    button.disabled=false;
+   }else if(user.requestSent){
+    button.dataset.state="requested";
+    button.textContent="غوښتنه لېږل شوې";
+    button.disabled=true;
+   }
+  });
+ }catch(e){console.log("د فالو حالت ترلاسه نه شو");}
+}
+
 async function loadVideos(){
  try{
   const r=await fetch("/api/videos");
@@ -1546,7 +1602,10 @@ async function loadVideos(){
     <video src="${patangRemoteUrl(v.url)}" controls playsinline crossorigin="anonymous" preload="auto" onplay="recordVideoView(this, '${v.name}')" style="width:100%;height:100%;object-fit:contain;background:#000"></video>
     <button type="button" onclick="toggleVideoSound(this)" style="position:absolute;top:14px;right:12px;z-index:5;background:#101a;color:white;border:1px solid #ffffff44;border-radius:20px;padding:8px 12px;font-size:13px">🔊 غږ</button>
     <div class="feed-caption">
-     <b>@${escapeHTML(v.owner || "PATANG")}</b>
+     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0">
+      <b>@${escapeHTML(v.owner || "PATANG")}</b>
+      <button class="feed-follow" data-owner="${escapeHTML(v.owner || "")}" data-state="none" onclick="feedFollow(this)" style="background:#168b45;color:white;border:0;border-radius:10px;padding:7px 13px">＋ فالو غوښتنه</button>
+     </div>
      <p>${escapeHTML(v.caption || "🇦🇫 د پتنګ ټیک ویډیو")}</p>
      <small data-view-count>👁️ ${Number(v.views)||0} لیدنې</small>
     </div>
@@ -1556,6 +1615,7 @@ async function loadVideos(){
     <button class="feed-action report-action" onclick="reportVideo('${v.name}')">🚩<small>راپور</small></button>
    </div>`).join("");
   setupVideoAutoPlay();
+  refreshFeedFollowButtons();
  }catch(e){
   document.getElementById("videoBox").innerHTML="<p>ویډیو نه ښکاري</p>";
  }
