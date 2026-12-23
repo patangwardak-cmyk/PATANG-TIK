@@ -31,7 +31,7 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install required Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;34.0.4"
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
 
       - name: Install Android dependencies
         working-directory: android-build
