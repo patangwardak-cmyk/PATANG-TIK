@@ -822,6 +822,13 @@ app.post("/api/videos/:name/like", requireAuth, (req, res) => {
   res.json({ likes: video.likes, liked: !alreadyLiked });
 });
 
+app.get("/api/videos/:name/comments", (req, res) => {
+  const videos = readVideos();
+  const video = videos.find(v => v.name === req.params.name);
+  if (!video) return res.status(404).json({ message: "ویډیو ونه موندل شوه" });
+  res.json({ comments: Array.isArray(video.comments) ? video.comments : [] });
+});
+
 app.post("/api/videos/:name/comment", requireAuth, (req, res) => {
   const videos = readVideos();
   const video = videos.find(v => v.name === req.params.name);

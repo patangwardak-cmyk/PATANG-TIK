@@ -1134,8 +1134,32 @@ async function uploadAvatar(input){
 }
 
 function showProfile(username){
+ document.getElementById("authBox").classList.add("profile-mode");
  document.getElementById("profileInfo").style.display="block";
  document.getElementById("profileName").innerText="کارن نوم: "+username;
+ loadMyProfileStats();
+}
+
+async function loadMyProfileStats(){
+ const token=localStorage.getItem("patangToken");
+ const username=currentUsername;
+ if(!token || !username) return;
+ try{
+  const r=await fetch("/api/users/"+encodeURIComponent(username)+"/profile",{
+   headers:{Authorization:"Bearer "+token}
+  });
+  if(!r.ok) throw new Error("پروفایل ترلاسه نه شو");
+  const data=await r.json();
+  document.getElementById("myFollowersCount").textContent=Number(data.followers)||0;
+  document.getElementById("myFollowingCount").textContent=Number(data.following)||0;
+  document.getElementById("myVideosCount").textContent=Array.isArray(data.videos)?data.videos.length:0;
+  if(data.avatar){
+   const avatar=document.getElementById("profileAvatar");
+   if(avatar) avatar.src=data.avatar+"?t="+Date.now();
+  }
+ }catch(e){
+  console.warn("د پروفایل شمېرې ترلاسه نه شوې:",e.message);
+ }
 }
 async function deleteMyAccount(){
  const passwordInput = document.getElementById("deleteAccountPassword");
@@ -1182,6 +1206,7 @@ async function deleteMyAccount(){
 }
 
 function logoutUser(){
+ document.getElementById("authBox").classList.remove("profile-mode");
  if(followNoticeTimer){
   clearInterval(followNoticeTimer);
   followNoticeTimer=null;
@@ -1720,34 +1745,62 @@ loadVideos();
 let count=0;
 async function like(btn,name){
  if(btn.dataset.busy==="yes") return;
+
+ const token=localStorage.getItem("patangToken");
+ if(!token){
+  alert("د لایک لپاره لومړی حساب ته ننوځه");
+  openAuth();
+  return;
+ }
+
+ const countEl=btn.querySelector("small");
+ if(!countEl) return;
+
+ const wasLiked=btn.dataset.liked==="yes";
+ const oldCount=Number(countEl.innerText)||0;
+ const newLiked=!wasLiked;
+ const optimisticCount=Math.max(0,oldCount+(newLiked?1:-1));
+
+ // لایک سمدستي ښکاره کول
  btn.dataset.busy="yes";
+ btn.dataset.liked=newLiked?"yes":"no";
+ btn.firstChild.textContent=newLiked?"❤️":"🤍";
+ countEl.innerText=optimisticCount;
+ countEl.classList.remove("like-count-pop");
+ void countEl.offsetWidth;
+ countEl.classList.add("like-count-pop");
+
  try{
-  const token=localStorage.getItem("patangToken");
-  if(!token){
-   alert("د لایک لپاره لومړی حساب ته ننوځه");
-   openAuth();
-   return;
-  }
   const r=await fetch("/api/videos/"+encodeURIComponent(name)+"/like",{
    method:"POST",
    headers:{Authorization:"Bearer "+token}
   });
+
   const data=await r.json().catch(()=>({}));
+
   if(r.status===401){
    localStorage.removeItem("patangToken");
-   openAuth();
    throw new Error("ناسته پای ته رسېدلې؛ بیا حساب ته ننوځه");
   }
+
   if(!r.ok) throw new Error(data.message||"لایک ثبت نه شو");
-  const likeCount=btn.querySelector("small");
-  likeCount.innerText=data.likes;
-  likeCount.classList.remove("like-count-pop");
-  void likeCount.offsetWidth;
-  likeCount.classList.add("like-count-pop");
+
+  // د سرور اصلي شمېر او حالت
+  countEl.innerText=Number(data.likes)||0;
   btn.dataset.liked=data.liked?"yes":"no";
   btn.firstChild.textContent=data.liked?"❤️":"🤍";
- }catch(e){alert(e.message||"لایک ثبت نه شو؛ سرور وګوره");}
- finally{btn.dataset.busy="no";}
+
+ }catch(e){
+  // که سرور ناکام شي، پخوانی حالت بېرته راګرځول
+  btn.dataset.liked=wasLiked?"yes":"no";
+  btn.firstChild.textContent=wasLiked?"❤️":"🤍";
+  countEl.innerText=oldCount;
+  alert(e.message||"لایک ثبت نه شو؛ سرور وګوره");
+
+  if(!localStorage.getItem("patangToken")) openAuth();
+ }finally{
+  btn.dataset.busy="no";
+ }
 }
 
 async function reportVideo(name){
@@ -1789,6 +1842,7 @@ async function shareVideo(name){
 }
 
 let activeCommentVideo="";
+let activeComments=[];
 
 async function commentVideo(name){
  activeCommentVideo=name;
@@ -1804,23 +1858,34 @@ function closeComments(){
 async function loadComments(){
  try{
   const token=localStorage.getItem("patangToken");
-  if(token){
-   const me=await fetch("/api/me",{headers:{Authorization:"Bearer "+token}});
-   if(me.ok){
-    const user=await me.json();
-    currentUsername=user.username;
-   }
+  const tasks=[fetch("/api/videos/"+encodeURIComponent(activeCommentVideo)+"/comments")];
+  if(token && !currentUsername){
+   tasks.push(fetch("/api/me",{headers:{Authorization:"Bearer "+token}}));
   }
-  const r=await fetch("/api/videos");
-  const videos=await r.json();
-  const video=videos.find(v=>v.name===activeCommentVideo);
-  const comments=video?.comments||[];
-  const box=document.getElementById("commentsList");
-  box.innerHTML=comments.length
-   ? comments.map((c,i)=>`
+  const results=await Promise.all(tasks);
+  const r=results[0];
+  if(!r.ok)throw new Error("تبصرې ترلاسه نه شوې");
+  const data=await r.json();
+  activeComments=Array.isArray(data.comments)?data.comments:[];
+  if(results[1] && results[1].ok){
+   const user=await results[1].json();
+   currentUsername=user.username;
+  }
+  renderComments();
+ }catch(e){
+  document.getElementById("commentsList").innerText="تبصرې نه ښکاري";
+ }
+}
+
+
+function renderComments(){
+ const box=document.getElementById("commentsList");
+ if(!box)return;
+ box.innerHTML=activeComments.length
+  ? activeComments.map((c,i)=>`
     <div style="padding:12px;border-bottom:1px solid #444">
      💬 <b>@${escapeHTML(c.owner || "PATANG")}</b>: ${escapeHTML(c.text)}
-     <small style="display:block;color:#aaa">${new Date(c.date).toLocaleString()}</small>
+     <small style="display:block;color:#aaa">${c.date ? new Date(c.date).toLocaleString() : "همدا اوس"}</small>
      ${c.owner === currentUsername ? `<button onclick="editComment(${i})" style="margin-top:8px;background:#1769aa;padding:6px 12px;border-radius:8px">✏️ سمول</button> <button onclick="deleteComment(${i})" style="margin-top:8px;background:#9b2222;padding:6px 12px;border-radius:8px">🗑️ حذف</button>` : ""}
      <button onclick="likeComment(${i})" style="margin-top:8px;background:transparent;color:#ff5b75;padding:5px">❤️ <span>${Number(c.likes)||0}</span></button>
      ${(c.replies||[]).map(reply=>`
@@ -1830,17 +1895,12 @@ async function loadComments(){
       </div>`).join("")}
      <button onclick="replyToComment(${i})" style="margin-top:8px;background:#168b45;padding:6px 12px;border-radius:8px">↩️ ځواب (${(c.replies||[]).length})</button>
     </div>`).join("")
-   : "<p style='text-align:center;color:#aaa'>تر اوسه تبصره نشته</p>";
- }catch(e){
-  document.getElementById("commentsList").innerText="تبصرې نه ښکاري";
- }
+  : "<p style='text-align:center;color:#aaa'>تر اوسه تبصره نشته</p>";
 }
 
 async function editComment(index){
  const token=localStorage.getItem("patangToken");
- const videos=await fetch("/api/videos").then(r=>r.json());
- const video=videos.find(v=>v.name===activeCommentVideo);
- const comment=video?.comments?.[index];
+ const comment=activeComments[index];
  if(!comment || comment.owner!==currentUsername){
   alert("یوازې خپله تبصره سمولی شې");
   return;
@@ -1919,14 +1979,27 @@ async function replyToComment(index){
 async function sendComment(){
  const input=document.getElementById("newComment");
  const comment=input.value.trim();
- if(!comment)return;
- if(!activeCommentVideo)return;
+ if(!comment || !activeCommentVideo)return;
+
  const token=localStorage.getItem("patangToken");
  if(!token){
   alert("د تبصرې لپاره لومړی خپل حساب ته ننوځه");
-  openAuth();
+  if(typeof openAuth==="function")openAuth();
   return;
  }
+
+ const optimistic={
+  text:comment,
+  owner:currentUsername || "تاسې",
+  date:new Date().toISOString(),
+  likes:0,
+  replies:[],
+  pending:true
+ };
+ activeComments.push(optimistic);
+ input.value="";
+ renderComments();
+
  try{
   const r=await fetch("/api/videos/"+encodeURIComponent(activeCommentVideo)+"/comment",{
    method:"POST",
@@ -1939,14 +2012,19 @@ async function sendComment(){
   const data=await r.json().catch(()=>({}));
   if(r.status===401){
    localStorage.removeItem("patangToken");
-   openAuth();
+   if(typeof openAuth==="function")openAuth();
    throw new Error("ناسته پای ته رسېدلې؛ بیا حساب ته ننوځه");
   }
   if(!r.ok)throw new Error(data.message||"تبصره ونه لېږل شوه");
-  input.value="";
-  await loadComments();
-  await loadVideos();
+
+  const index=activeComments.indexOf(optimistic);
+  if(index!==-1)activeComments[index]=data.comment;
+  renderComments();
  }catch(e){
+  const index=activeComments.indexOf(optimistic);
+  if(index!==-1)activeComments.splice(index,1);
+  renderComments();
+  input.value=comment;
   alert(e.message||"تبصره ونه لېږل شوه؛ بیا هڅه وکړه");
  }
 }

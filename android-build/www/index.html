@@ -431,6 +431,215 @@ nav button{
 .search-result{width:100%;display:block;text-align:right;background:#292f30;color:white;padding:13px;margin:7px 0;border-radius:13px;border:1px solid #ffffff12}
 .search-result:active{background:#35443c}
 
+
+/* PATANG TIK TikTok-style profile */
+#profileInfo{
+ background:linear-gradient(160deg,#172b22,#101713)!important;
+ border:1px solid #20c56b66!important;
+ border-radius:22px!important;
+ padding:20px 13px!important;
+ text-align:center!important;
+}
+#profileInfo>h3{color:#20c56b;font-size:23px;margin:5px 0 16px}
+#profileName{font-size:18px;font-weight:700;color:#fff;margin:12px 0}
+#myProfileStats{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:6px;
+ margin:18px 0;
+ padding:13px 5px;
+ background:#ffffff08;
+ border:1px solid #ffffff16;
+ border-radius:15px;
+}
+#myProfileStats .profile-stat{display:flex;flex-direction:column;gap:5px}
+#myProfileStats strong{font-size:20px;color:#20c56b}
+#myProfileStats span{font-size:12px;color:#c5d0c9}
+#myVideos .my-video-grid{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:4px!important;
+}
+#myVideos .my-video-card{
+ padding:3px!important;
+ border-radius:8px!important;
+ background:#17221c!important;
+ border:1px solid #ffffff16!important;
+}
+#myVideos .my-video-card video{
+ width:100%!important;
+ aspect-ratio:3/4!important;
+ object-fit:cover!important;
+ border-radius:6px!important;
+}
+#myVideos .my-video-title{font-size:11px;margin:5px 2px}
+#myVideos .my-video-caption{font-size:10px;overflow-wrap:anywhere}
+#myVideos .my-video-card button{font-size:10px;padding:5px!important}
+
+
+/* PATANG TIK Full Screen Profile */
+#authBox.profile-mode{
+ display:flex!important;position:fixed!important;inset:0!important;
+ z-index:260!important;padding:0!important;align-items:stretch!important;
+ justify-content:stretch!important;background:#080b09!important;
+}
+#authBox.profile-mode>div{
+ width:100%!important;max-width:none!important;height:100dvh!important;
+ max-height:100dvh!important;overflow-y:auto!important;box-sizing:border-box!important;
+ border:0!important;border-radius:0!important;margin:0!important;
+ padding:calc(22px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(180deg,#101b15,#080b09 65%)!important;
+ text-align:center!important;
+}
+#authBox.profile-mode>div>h2,
+#authBox.profile-mode>div>h3[data-i18n="authTitle"],
+#authBox.profile-mode>div>#authName,
+#authBox.profile-mode>div>#authPass,
+#authBox.profile-mode>div>button[onclick="registerUser()"],
+#authBox.profile-mode>div>button[onclick="loginUser()"],
+#authBox.profile-mode>div>#authStatus{display:none!important}
+#authBox.profile-mode>div>#profileInfo{
+ display:block!important;width:100%!important;box-sizing:border-box!important;
+ margin:0!important;padding:20px 12px 28px!important;border-radius:0!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;
+}
+#authBox.profile-mode #profileInfo>h3{
+ font-size:21px;margin:0 0 18px!important;color:#20c56b;
+}
+#authBox.profile-mode #profileAvatar{
+ width:104px!important;height:104px!important;margin:8px auto 12px!important;
+}
+#authBox.profile-mode #profileName{font-size:19px;margin:10px 0 15px!important}
+#authBox.profile-mode #myProfileStats{
+ margin:14px 0 20px!important;background:#14221a;border-color:#20c56b33;
+}
+#authBox.profile-mode #myProfileStats strong{font-size:22px}
+#authBox.profile-mode #myVideos{margin-top:12px!important}
+#authBox.profile-mode #myVideos .my-video-grid{
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;
+}
+#authBox.profile-mode #myVideos .my-video-card{
+ padding:2px!important;border-radius:5px!important;
+}
+#authBox.profile-mode #myVideos .my-video-card video{
+ aspect-ratio:3/4!important;object-fit:cover!important;border-radius:4px!important;
+}
+#authBox.profile-mode>button[onclick="closeAuth()"]{
+ position:fixed!important;top:calc(8px + env(safe-area-inset-top))!important;
+ right:10px!important;z-index:270!important;background:#26352c!important;
+ color:white!important;border:1px solid #20c56b66!important;
+ border-radius:20px!important;padding:8px 12px!important;
+}
+/* Other user profiles */
+#userProfileModal{padding:0!important;background:#080b09f7!important}
+#userProfileModal>div{
+ width:100%!important;max-width:none!important;min-height:100dvh!important;
+ margin:0!important;padding:20px 12px 35px!important;box-sizing:border-box!important;
+ border:0!important;border-radius:0!important;background:#101813!important;
+}
+#userProfileContent>div[style*="text-align:right"]{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:4px!important;text-align:initial!important;
+}
+#userProfileContent>div[style*="text-align:right"]>div{
+ min-width:0!important;margin:0!important;padding:3px!important;
+ border-radius:6px!important;background:#19251e!important;
+}
+#userProfileContent>div[style*="text-align:right"] video{
+ display:block!important;width:100%!important;max-height:none!important;
+ aspect-ratio:3/4!important;object-fit:cover!important;border-radius:4px!important;
+}
+#userProfileContent>div[style*="text-align:right"] p{
+ font-size:10px;overflow-wrap:anywhere;
+}
+
+
+/* PATANG TIK Fixed Bottom Navigation */
+body{
+ padding-bottom:calc(60px + env(safe-area-inset-bottom))!important;
+}
+nav{
+ position:fixed!important;
+ left:0!important;
+ right:0!important;
+ bottom:0!important;
+ width:100%!important;
+ height:calc(60px + env(safe-area-inset-bottom))!important;
+ padding:5px 2px env(safe-area-inset-bottom)!important;
+ display:flex!important;
+ justify-content:space-around!important;
+ align-items:center!important;
+ background:#111713!important;
+ border-top:1px solid #20c56b55!important;
+ z-index:90!important;
+}
+nav button{
+ flex:1!important;
+ min-width:0!important;
+ padding:5px 1px!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ font-size:19px!important;
+ color:#f5f5f5!important;
+}
+nav button small{
+ display:block!important;
+ font-size:10px!important;
+ margin-top:4px!important;
+ color:#c5cfc8!important;
+}
+nav button:last-child{
+ color:#20c56b!important;
+}
+#authBox.profile-mode{z-index:260!important}
+
+
+/* PATANG TIK Clean Profile Layout */
+#authBox.profile-mode #accountSwitcher{display:none!important}
+#authBox.profile-mode #profileInfo{
+ text-align:center!important;
+}
+#authBox.profile-mode #profileInfo>button[onclick*="avatarFile"]{
+ display:inline-block!important;
+ width:auto!important;
+ min-width:155px!important;
+ padding:9px 16px!important;
+ border-radius:22px!important;
+ margin:8px auto 12px!important;
+}
+#authBox.profile-mode .profile-videos-heading{
+ color:#20c56b;
+ font-size:17px;
+ text-align:right;
+ border-bottom:1px solid #ffffff22;
+ padding:14px 4px 10px;
+ margin:20px 0 8px;
+}
+#authBox.profile-mode .profile-more-options{
+ margin:24px 0 12px;
+ text-align:right;
+ border:1px solid #20c56b55;
+ border-radius:13px;
+ background:#111d16;
+ overflow:hidden;
+}
+#authBox.profile-mode .profile-more-options summary{
+ padding:14px;
+ color:#20c56b;
+ font-weight:700;
+ cursor:pointer;
+ list-style:none;
+}
+#authBox.profile-mode .profile-more-options summary::-webkit-details-marker{display:none}
+#authBox.profile-mode .profile-more-content{
+ padding:8px 12px 14px;
+}
+#authBox.profile-mode .profile-more-content>button{
+ margin-top:9px!important;
+}
+
 </style>
 </head>
 <body>
@@ -528,24 +737,34 @@ nav button{
    <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="uploadAvatar(this)">
    <button onclick="document.getElementById('avatarFile').click()" style="background:#1769aa;padding:9px;border-radius:8px;width:100%;margin-bottom:10px">📷 د پروفایل عکس بدلول</button>
    <p id="profileName"></p>
-   <button id="adminPanelButton" onclick="loadAdminPanel()" style="display:none;background:#b8860b;padding:11px;border-radius:9px;width:100%;margin:10px 0">🛡️ د اډمین پینل</button>
-   <div id="adminPanel" style="display:none;margin-top:12px;text-align:right"></div>
-   <button onclick="loadMyVideos()" data-i18n="myVideos" style="background:#168b45;padding:10px;border-radius:8px;width:100%">زما ویډیوګانې 🎬</button>
-   <div id="myVideos" style="margin-top:12px;text-align:right"></div>
-   <button onclick="loadUsers()" data-i18n="otherUsers" style="background:#1769aa;padding:10px;border-radius:8px;width:100%;margin-top:10px">نور کارنان 👥</button>
-   <button onclick="loadFollowRequests()" style="background:#8b5cf6;padding:10px;border-radius:8px;width:100%;margin-top:10px">🔔 د فالو غوښتنې <span id="followRequestCount">0</span></button>
-   <div id="followRequestsBox" style="margin-top:12px;text-align:right"></div>
-   <div id="usersBox" style="margin-top:12px;text-align:right"></div>
-   <button onclick="document.getElementById('deleteAccountBox').style.display='block'" style="background:#8b2525;padding:10px;border-radius:8px;width:100%;margin-top:12px">🗑️ خپل حساب حذف کړه</button>
-   <div id="deleteAccountBox" style="display:none;background:#3a2020;padding:12px;border-radius:8px;margin-top:10px">
-    <p style="color:#ffbaba">د حساب د حذف لپاره خپل پاسورډ ولیکه. ویډیوګانې او راپورونه به پاتې وي.</p>
-    <input id="deleteAccountPassword" type="password" autocomplete="current-password" placeholder="خپل پاسورډ ولیکه" style="width:100%;padding:10px;margin:8px 0;border-radius:6px">
-    <button onclick="deleteMyAccount()" style="background:#b52b2b;padding:10px;border-radius:8px;width:100%">حساب په دایمي ډول حذف کړه</button>
-    <button onclick="document.getElementById('deleteAccountPassword').value='';document.getElementById('deleteAccountBox').style.display='none'" style="background:#555;padding:9px;border-radius:8px;width:100%;margin-top:7px">لغوه کول</button>
+   <div id="myProfileStats">
+    <div class="profile-stat"><strong id="myFollowersCount">0</strong><span>پلویان</span></div>
+    <div class="profile-stat"><strong id="myFollowingCount">0</strong><span>تعقیبوي</span></div>
+    <div class="profile-stat"><strong id="myVideosCount">0</strong><span>ویډیوګانې</span></div>
    </div>
+   <h3 class="profile-videos-heading">🎬 زما ویډیوګانې</h3>
+   <div id="myVideos" style="margin-top:12px;text-align:right"></div>
 
-   <button onclick="openSettings()" style="background:#263c31;padding:11px;border-radius:12px;width:100%;margin-top:10px;text-align:right">⚙️ تنظیمات او محرمیت</button>
-   <button onclick="logoutUser()" data-i18n="logout" style="background:#b52b2b;padding:10px;border-radius:8px;width:100%">وتل</button>
+   <details class="profile-more-options">
+    <summary>☰ نور اختیارونه او تنظیمات</summary>
+    <div class="profile-more-content">
+     <button id="adminPanelButton" onclick="loadAdminPanel()" style="display:none;background:#b8860b;padding:11px;border-radius:9px;width:100%;margin:10px 0">🛡️ د اډمین پینل</button>
+     <div id="adminPanel" style="display:none;margin-top:12px;text-align:right"></div>
+     <button onclick="loadUsers()" data-i18n="otherUsers" style="background:#1769aa;padding:10px;border-radius:8px;width:100%;margin-top:10px">نور کارنان 👥</button>
+     <button onclick="loadFollowRequests()" style="background:#8b5cf6;padding:10px;border-radius:8px;width:100%;margin-top:10px">🔔 د فالو غوښتنې <span id="followRequestCount">0</span></button>
+     <div id="followRequestsBox" style="margin-top:12px;text-align:right"></div>
+     <div id="usersBox" style="margin-top:12px;text-align:right"></div>
+     <button onclick="document.getElementById('deleteAccountBox').style.display='block'" style="background:#8b2525;padding:10px;border-radius:8px;width:100%;margin-top:12px">🗑️ خپل حساب حذف کړه</button>
+     <div id="deleteAccountBox" style="display:none;background:#3a2020;padding:12px;border-radius:8px;margin-top:10px">
+      <p style="color:#ffbaba">د حساب د حذف لپاره خپل پاسورډ ولیکه. ویډیوګانې او راپورونه به پاتې وي.</p>
+      <input id="deleteAccountPassword" type="password" autocomplete="current-password" placeholder="خپل پاسورډ ولیکه" style="width:100%;padding:10px;margin:8px 0;border-radius:6px">
+      <button onclick="deleteMyAccount()" style="background:#b52b2b;padding:10px;border-radius:8px;width:100%">حساب په دایمي ډول حذف کړه</button>
+      <button onclick="document.getElementById('deleteAccountPassword').value='';document.getElementById('deleteAccountBox').style.display='none'" style="background:#555;padding:9px;border-radius:8px;width:100%;margin-top:7px">لغوه کول</button>
+     </div>
+     <button onclick="openSettings()" style="background:#263c31;padding:11px;border-radius:12px;width:100%;margin-top:10px;text-align:right">⚙️ تنظیمات او محرمیت</button>
+     <button onclick="logoutUser()" data-i18n="logout" style="background:#b52b2b;padding:10px;border-radius:8px;width:100%;margin-top:8px">وتل</button>
+    </div>
+   </details>
   </div>
   <button onclick="closeAuth()" data-i18n="close" style="font-size:15px">بندول ✖</button>
  </div>
