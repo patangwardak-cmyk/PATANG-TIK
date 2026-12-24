@@ -16,7 +16,7 @@ buildscript {
 apply plugin: 'com.android.library'
 
 android {
-    buildToolsVersion "34.0.4"
+    buildToolsVersion "34.0.0"
     namespace "capacitor.cordova.android.plugins"
     compileSdk project.hasProperty('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 33
     defaultConfig {
