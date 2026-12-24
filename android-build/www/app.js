@@ -220,7 +220,9 @@ loadSavedLanguage();
 let patangSearchSequence=0;
 
 function goHome(){
- ["searchModal","authBox","messagesModal","notificationsModal","commentsModal","settingsModal"].forEach(id=>{
+ const authBox=document.getElementById("authBox");
+ if(authBox) authBox.classList.remove("profile-mode");
+ ["searchModal","authBox","messagesModal","notificationsModal","commentsModal","settingsModal","userProfileModal"].forEach(id=>{
   const box=document.getElementById(id);
   if(box) box.style.display="none";
  });
@@ -237,6 +239,38 @@ function openSearch(){
  document.getElementById("searchResults").innerHTML="<p>د ویډیو یا کارونکي نوم ولیکئ...</p>";
  setTimeout(()=>input.focus(),100);
  runPatangSearch();
+}
+
+async function openRelationList(username,type){
+ const modal=document.getElementById("userProfileModal");
+ const content=document.getElementById("userProfileContent");
+ const labels={followers:"پلویان",following:"تعقیبوي"};
+ const label=labels[type];
+ if(!label) return;
+ modal.style.display="block";
+ content.innerHTML="<p>د "+label+" نوملړ لوډ کېږي...</p>";
+ try{
+  const token=localStorage.getItem("patangToken");
+  const r=await fetch("/api/users/"+encodeURIComponent(username)+"/relations/"+type,{
+   headers:{Authorization:"Bearer "+token}
+  });
+  const data=await r.json();
+  if(!r.ok) throw new Error(data.message||"نوملړ ترلاسه نه شو");
+  const users=Array.isArray(data.users)?data.users:[];
+  content.innerHTML=`
+   <button onclick="openUserProfile('${escapeHTML(data.username)}')" style="float:left;background:#333;padding:9px 14px;border-radius:10px">← بېرته پروفایل ته</button>
+   <h2 style="color:#20c56b;clear:both;padding-top:18px">${label} (${users.length})</h2>
+   <div style="display:grid;gap:9px;text-align:right">
+    ${users.map(user=>`
+     <button onclick="openUserProfile('${escapeHTML(user.username)}')" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px;background:#19251e;color:white;border-radius:12px;text-align:right">
+      ${user.avatar?`<img src="${escapeHTML(user.avatar)}" style="width:42px;height:42px;border-radius:50%;object-fit:cover">`:"<span style='font-size:30px'>👤</span>"}
+      <b>${escapeHTML(user.username)}</b>
+     </button>
+    `).join("")||"<p>دا نوملړ تش دی.</p>"}
+   </div>`;
+ }catch(e){
+  content.innerHTML="<p>"+escapeHTML(e.message||"نوملړ ترلاسه نه شو")+"</p>";
+ }
 }
 
 async function openUserProfile(username){
@@ -264,7 +298,10 @@ async function openUserProfile(username){
    ${avatar}
    <h2 style="color:#20c56b">${escapeHTML(data.username)}</h2>
    ${followButton}
-   <p>👥 پلویان: ${Number(data.followers)||0} · تعقیبوي: ${Number(data.following)||0}</p>
+   <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0">
+    <button onclick="openRelationList('${escapeHTML(data.username)}','followers')" style="background:#19251e;color:white;padding:10px 14px;border-radius:10px">👥 ${Number(data.followers)||0} پلویان</button>
+    <button onclick="openRelationList('${escapeHTML(data.username)}','following')" style="background:#19251e;color:white;padding:10px 14px;border-radius:10px">↗ ${Number(data.following)||0} تعقیبوي</button>
+   </div>
    <h3>🎬 د دې کارن ویډیوګانې (${videos.length})</h3>
    <div style="text-align:right">
     ${videos.map(v=>`
@@ -434,7 +471,13 @@ function openAuth(){
  checkMe();
 }
 function closeAuth(){
- document.getElementById("authBox").style.display="none";
+ const box=document.getElementById("authBox");
+ if(box){
+  box.classList.remove("profile-mode");
+  box.style.display="none";
+ }
+ const videoBox=document.getElementById("videoBox");
+ if(videoBox) videoBox.scrollTo({top:0,behavior:"smooth"});
 }
 
 function getSavedAccounts(){
@@ -1150,8 +1193,14 @@ async function loadMyProfileStats(){
   });
   if(!r.ok) throw new Error("پروفایل ترلاسه نه شو");
   const data=await r.json();
-  document.getElementById("myFollowersCount").textContent=Number(data.followers)||0;
-  document.getElementById("myFollowingCount").textContent=Number(data.following)||0;
+  const followersCount=document.getElementById("myFollowersCount");
+  followersCount.textContent=Number(data.followers)||0;
+  followersCount.parentElement.style.cursor="pointer";
+  followersCount.parentElement.onclick=()=>openRelationList(username,"followers");
+  const followingCount=document.getElementById("myFollowingCount");
+  followingCount.textContent=Number(data.following)||0;
+  followingCount.parentElement.style.cursor="pointer";
+  followingCount.parentElement.onclick=()=>openRelationList(username,"following");
   document.getElementById("myVideosCount").textContent=Array.isArray(data.videos)?data.videos.length:0;
   if(data.avatar){
    const avatar=document.getElementById("profileAvatar");

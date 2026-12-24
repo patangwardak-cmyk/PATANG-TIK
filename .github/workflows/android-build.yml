@@ -33,7 +33,7 @@ jobs:
           packages: platform-tools
 
       - name: Install required Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.4"
 
       - name: Install Android dependencies
         working-directory: android-build
